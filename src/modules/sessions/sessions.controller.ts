@@ -1,4 +1,4 @@
-import { Controller, HttpCode, Post } from "@nestjs/common";
+import { Controller, HttpCode, Post } from "@nestjs/common"
 import {
   ApiCookieAuth,
   ApiForbiddenResponse,
@@ -6,8 +6,8 @@ import {
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
-} from "@nestjs/swagger";
-import { SessionsService } from "./sessions.service.js";
+} from "@nestjs/swagger"
+import { SessionsService } from "./sessions.service.js"
 
 @ApiTags("Sessions")
 @ApiCookieAuth("sessionCookie")
@@ -30,6 +30,6 @@ export class SessionsController {
   @ApiUnauthorizedResponse({ description: "A valid session is required." })
   @ApiForbiddenResponse({ description: "Cross-origin write rejected." })
   async signOut() {
-    await this.sessions.endCurrent();
+    await this.sessions.endCurrent()
   }
 }

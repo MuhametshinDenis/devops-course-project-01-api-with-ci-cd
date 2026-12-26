@@ -1,5 +1,5 @@
-import { Public } from "@nestjs/authentication";
-import { Body, Controller, HttpCode, Post } from "@nestjs/common";
+import { Public } from "@nestjs/authentication"
+import { Body, Controller, HttpCode, Post } from "@nestjs/common"
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -9,13 +9,10 @@ import {
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
-} from "@nestjs/swagger";
-import { AuthService } from "./auth.service.js";
-import { SignInDto, SignUpDto } from "./dto/credentials.dto.js";
-import {
-  toUserProfile,
-  UserProfileDto,
-} from "../users/dto/user-profile.dto.js";
+} from "@nestjs/swagger"
+import { AuthService } from "./auth.service.js"
+import { SignInDto, SignUpDto } from "./dto/credentials.dto.js"
+import { toUserProfile, UserProfileDto } from "../users/dto/user-profile.dto.js"
 
 @ApiTags("Authentication")
 @ApiBadRequestResponse({ description: "Invalid email or password format." })
@@ -39,7 +36,7 @@ export class AuthController {
   })
   @ApiConflictResponse({ description: "Email is already registered." })
   async signUp(@Body() { email, password }: SignUpDto) {
-    return toUserProfile(await this.auth.signUp(email, password));
+    return toUserProfile(await this.auth.signUp(email, password))
   }
 
   @Public()
@@ -58,6 +55,6 @@ export class AuthController {
   })
   @ApiUnauthorizedResponse({ description: "Invalid email or password." })
   async signIn(@Body() { email, password }: SignInDto) {
-    return toUserProfile(await this.auth.signIn(email, password));
+    return toUserProfile(await this.auth.signIn(email, password))
   }
 }

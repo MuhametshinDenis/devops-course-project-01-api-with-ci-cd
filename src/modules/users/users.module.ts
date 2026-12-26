@@ -1,7 +1,7 @@
-import { Module } from "@nestjs/common";
-import { AccountsRepository } from "./accounts.repository.js";
-import { MeController } from "./me.controller.js";
-import { UsersService } from "./users.service.js";
+import { Module } from "@nestjs/common"
+import { AccountsRepository } from "./accounts.repository.js"
+import { MeController } from "./me.controller.js"
+import { UsersService } from "./users.service.js"
 
 @Module({
   controllers: [MeController],

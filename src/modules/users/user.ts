@@ -1,7 +1,7 @@
-import type { UserRole } from "../../generated/prisma/client.js";
+import type { UserRole } from "../../generated/prisma/client.js"
 
 export interface User {
-  id: string;
-  email: string;
-  role: UserRole;
+  id: string
+  email: string
+  role: UserRole
 }

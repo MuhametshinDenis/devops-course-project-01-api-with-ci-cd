@@ -1,18 +1,18 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { UserRole } from "../../../generated/prisma/client.js";
-import type { User } from "../user.js";
+import { ApiProperty } from "@nestjs/swagger"
+import { UserRole } from "../../../generated/prisma/client.js"
+import type { User } from "../user.js"
 
 export class UserProfileDto {
   @ApiProperty({ format: "uuid" })
-  id: string;
+  id: string
 
   @ApiProperty({ format: "email", example: "user@example.com" })
-  email: string;
+  email: string
 
   @ApiProperty({ enum: UserRole })
-  role: UserRole;
+  role: UserRole
 }
 
 export function toUserProfile({ id, email, role }: User): UserProfileDto {
-  return { id, email, role };
+  return { id, email, role }
 }

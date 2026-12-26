@@ -1,6 +1,6 @@
-import { Injectable } from "@nestjs/common";
-import type { Prisma } from "../../generated/prisma/client.js";
-import { DatabaseService } from "../../infra/database/database.service.js";
+import { Injectable } from "@nestjs/common"
+import type { Prisma } from "../../generated/prisma/client.js"
+import { DatabaseService } from "../../infra/database/database.service.js"
 
 @Injectable()
 export class ProductsRepository {
@@ -9,22 +9,22 @@ export class ProductsRepository {
   list() {
     return this.database.product.findMany({
       orderBy: [{ name: "asc" }, { id: "asc" }],
-    });
+    })
   }
 
   findById(id: string) {
-    return this.database.product.findUnique({ where: { id } });
+    return this.database.product.findUnique({ where: { id } })
   }
 
   create(data: Prisma.ProductCreateInput) {
-    return this.database.product.create({ data });
+    return this.database.product.create({ data })
   }
 
   update(id: string, data: Prisma.ProductUpdateInput) {
-    return this.database.product.update({ where: { id }, data });
+    return this.database.product.update({ where: { id }, data })
   }
 
   delete(id: string) {
-    return this.database.product.deleteMany({ where: { id } });
+    return this.database.product.deleteMany({ where: { id } })
   }
 }

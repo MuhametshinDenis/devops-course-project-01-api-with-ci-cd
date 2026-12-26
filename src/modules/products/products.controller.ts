@@ -9,7 +9,7 @@ import {
   Patch,
   Post,
   UseGuards,
-} from "@nestjs/common";
+} from "@nestjs/common"
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
@@ -22,14 +22,14 @@ import {
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
-} from "@nestjs/swagger";
+} from "@nestjs/swagger"
 import {
   CreateProductDto,
   ProductDto,
   UpdateProductDto,
-} from "./dto/product.dto.js";
-import { ProductAdminGuard } from "./product-admin.guard.js";
-import { ProductsService } from "./products.service.js";
+} from "./dto/product.dto.js"
+import { ProductAdminGuard } from "./product-admin.guard.js"
+import { ProductsService } from "./products.service.js"
 
 @ApiTags("Products")
 @ApiCookieAuth("sessionCookie")
@@ -42,7 +42,7 @@ export class ProductsController {
   @ApiOperation({ summary: "List catalog products" })
   @ApiOkResponse({ type: [ProductDto] })
   list() {
-    return this.products.list();
+    return this.products.list()
   }
 
   @Get(":id")
@@ -52,7 +52,7 @@ export class ProductsController {
   @ApiBadRequestResponse({ description: "Invalid product ID." })
   @ApiNotFoundResponse({ description: "Product not found." })
   get(@Param("id", ParseUUIDPipe) id: string) {
-    return this.products.get(id);
+    return this.products.get(id)
   }
 
   @Post()
@@ -65,7 +65,7 @@ export class ProductsController {
       "Administrator access is required and cross-origin writes are rejected.",
   })
   create(@Body() data: CreateProductDto) {
-    return this.products.create(data);
+    return this.products.create(data)
   }
 
   @Patch(":id")
@@ -81,9 +81,9 @@ export class ProductsController {
   @ApiNotFoundResponse({ description: "Product not found." })
   update(
     @Param("id", ParseUUIDPipe) id: string,
-    @Body() data: UpdateProductDto,
+    @Body() data: UpdateProductDto
   ) {
-    return this.products.update(id, data);
+    return this.products.update(id, data)
   }
 
   @Delete(":id")
@@ -99,6 +99,6 @@ export class ProductsController {
   })
   @ApiNotFoundResponse({ description: "Product not found." })
   async delete(@Param("id", ParseUUIDPipe) id: string) {
-    await this.products.delete(id);
+    await this.products.delete(id)
   }
 }

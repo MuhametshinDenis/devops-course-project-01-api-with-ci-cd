@@ -1,17 +1,17 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { Transform } from "class-transformer";
-import { IsEmail, IsString, Length, MaxLength } from "class-validator";
+import { ApiProperty } from "@nestjs/swagger"
+import { Transform } from "class-transformer"
+import { IsEmail, IsString, Length, MaxLength } from "class-validator"
 
 abstract class EmailDto {
   @ApiProperty({ format: "email", maxLength: 254, example: "user@example.com" })
   @Transform(({ value }) =>
     typeof value === "string"
       ? value.trim().normalize("NFC").toLowerCase()
-      : value,
+      : value
   )
   @IsEmail()
   @MaxLength(254)
-  email: string;
+  email: string
 }
 
 export class SignUpDto extends EmailDto {
@@ -23,7 +23,7 @@ export class SignUpDto extends EmailDto {
   })
   @IsString()
   @Length(12, 128)
-  password: string;
+  password: string
 }
 
 export class SignInDto extends EmailDto {
@@ -35,5 +35,5 @@ export class SignInDto extends EmailDto {
   })
   @IsString()
   @Length(1, 128)
-  password: string;
+  password: string
 }
