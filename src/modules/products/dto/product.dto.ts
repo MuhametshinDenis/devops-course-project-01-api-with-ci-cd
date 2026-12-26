@@ -1,5 +1,5 @@
-import { ApiProperty, ApiPropertyOptional, PartialType } from "@nestjs/swagger";
-import { Transform } from "class-transformer";
+import { ApiProperty, ApiPropertyOptional, PartialType } from "@nestjs/swagger"
+import { Transform } from "class-transformer"
 import {
   IsInt,
   IsString,
@@ -9,10 +9,10 @@ import {
   MaxLength,
   Min,
   ValidateIf,
-} from "class-validator";
+} from "class-validator"
 
 function trimText({ value }: { value: unknown }) {
-  return typeof value === "string" ? value.trim() : value;
+  return typeof value === "string" ? value.trim() : value
 }
 
 export class CreateProductDto {
@@ -20,13 +20,13 @@ export class CreateProductDto {
   @Transform(trimText)
   @IsString()
   @Length(1, 120)
-  name: string;
+  name: string
 
   @ApiProperty({ example: "A 350 ml mug", minLength: 1, maxLength: 2000 })
   @Transform(trimText)
   @IsString()
   @Length(1, 2000)
-  description: string;
+  description: string
 
   @ApiProperty({
     type: "integer",
@@ -38,7 +38,7 @@ export class CreateProductDto {
   @IsInt()
   @Min(0)
   @Max(2147483647)
-  priceMinor: number;
+  priceMinor: number
 
   @ApiPropertyOptional({
     type: String,
@@ -49,7 +49,7 @@ export class CreateProductDto {
   @ValidateIf((_product, value) => value !== null && value !== undefined)
   @IsUrl({ protocols: ["http", "https"], require_protocol: true })
   @MaxLength(2048)
-  imageUrl?: string | null;
+  imageUrl?: string | null
 }
 
 export class UpdateProductDto extends PartialType(CreateProductDto, {
@@ -58,8 +58,8 @@ export class UpdateProductDto extends PartialType(CreateProductDto, {
 
 export class ProductDto extends CreateProductDto {
   @ApiProperty({ format: "uuid" })
-  id: string;
+  id: string
 
   @ApiProperty({ type: String, format: "uri", nullable: true })
-  declare imageUrl: string | null;
+  declare imageUrl: string | null
 }
