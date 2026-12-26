@@ -1,147 +1,122 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+![Баннер проекта MiniMarket API](assets/banner.png)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Учебный REST API для каталога товаров и управления учётными записями. Покупатели могут просматривать каталог, администраторы — добавлять, изменять и удалять товары. Приложение написано на TypeScript с использованием NestJS, Prisma и PostgreSQL. Сессии хранятся в базе данных.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+[Локальный запуск](#локальный-запуск) · [Первый запрос](#первый-запрос) · [Маршруты](#маршруты) · [Тесты и CI](#тесты-и-ci) · [Развёртывание в Docker](#развёртывание-в-docker)
 
-## Description
+## Локальный запуск
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+Понадобятся Node.js 24, pnpm 12.23.0 и Docker с Compose. Все команды выполняйте из корня репозитория. Если проект уже клонирован, перейдите к настройке `.env`.
 
 ```bash
-$ pnpm install
+git clone --branch develop https://github.com/MuhametshinDenis/devops-course-project-01-api-with-ci-cd.git
+cd devops-course-project-01-api-with-ci-cd
+cp -n .env.example .env
 ```
 
-## Authentication
+В созданном файле `.env` замените `YOUR_PASSWORD` на пароль для локальной базы. Остальные значения из [шаблона](.env.example) можно оставить по умолчанию. Приложение и Prisma собирают `DATABASE_URL` из переменных `DATABASE_*`. Если пароль содержит специальные символы URL, укажите в `DATABASE_URL` строку подключения с URL-кодированным паролем.
 
-Set `DATABASE_URL` in the repository root’s `.env` file to a PostgreSQL connection URL. From `apps/api`, generate the Prisma Client and apply the migration before starting the API.
+[Docker Compose](docker-compose.yml) запускает PostgreSQL 17 на `127.0.0.1:5432`. API запускается на хосте. Порт API по умолчанию — `8000`, его можно изменить через `APPLICATION_API_PORT` в `.env`.
 
 ```bash
+pnpm install --frozen-lockfile
+docker compose up -d --wait postgres
 pnpm db:generate
 pnpm db:migrate
-pnpm start:dev
+pnpm dev
 ```
 
-| Route | Request | Result |
+`db:generate` создаёт клиент Prisma в `src/generated/prisma`, а `db:migrate` применяет миграции из [prisma/migrations](prisma/migrations). Режим `dev` перезапускает API при изменении кода.
+
+Откройте [Swagger UI](http://localhost:8000/docs) или скачайте [схему OpenAPI](http://localhost:8000/docs-json). Если изменили порт, замените его в адресах и в переменной `baseUrl` в HTTP-примерах.
+
+Чтобы остановить API, нажмите Ctrl+C. Команда `docker compose down` остановит PostgreSQL и сохранит данные в томе `postgres_data`.
+
+## Первый запрос
+
+На пустой базе **сначала создайте администратора** через `POST /init`. Если первым зарегистрируется покупатель, инициализация уже вернёт `409 Conflict`. Для регистрации и инициализации нужен пароль длиной от 12 до 128 символов.
+
+В другом терминале выполните команды ниже. Учётные данные в примере предназначены для локальной проверки.
+
+```bash
+api=http://localhost:8000
+credentials='{"email":"admin@example.com","password":"local-admin-password"}'
+cookies=$(mktemp)
+
+curl -i -H 'Content-Type: application/json' -d "$credentials" "$api/init"
+curl -i -c "$cookies" -H 'Content-Type: application/json' -d "$credentials" "$api/auth/sign-in"
+curl -b "$cookies" "$api/me"
+curl -b "$cookies" "$api/products"
+curl -i -b "$cookies" -X POST "$api/auth/sign-out"
+rm "$cookies"
+```
+
+При первом вызове `/init` вернёт `201 Created`. После входа `/me` покажет профиль с ролью `ADMIN`, а `/products` на пустой базе вернёт `[]`. Выход завершит сессию на сервере.
+
+В Swagger UI выполните вход перед защищёнными запросами. Браузер передаст cookie `__Host-sid` автоматически. Для локальной проверки используйте `localhost`, поскольку cookie имеет флаги `Secure` и `HttpOnly`.
+
+### Примеры для WebStorm
+
+1. В [init.http](http/init.http) задайте `adminPassword` и создайте первого администратора.
+2. В [auth.http](http/auth.http) укажите данные администратора и выполните вход. Для нового покупателя используйте отдельный адрес и запрос регистрации.
+3. Скопируйте из заголовка `Set-Cookie` только пару `__Host-sid=…` в переменную `sessionCookie` локального окружения WebStorm в `http/http-client.private.env.json`. Примеры передают cookie явно.
+4. В [products.http](http/products.http) создайте товар и подставьте его `id` в `productId` для чтения, изменения и удаления.
+
+## Маршруты
+
+| Метод и путь | Доступ | Действие |
 | --- | --- | --- |
-| `POST /auth/sign-up` | `{ "email": "...", "password": "..." }` | `201`, user profile and session cookie |
-| `POST /auth/sign-in` | `{ "email": "...", "password": "..." }` | `200`, user profile and session cookie |
-| `GET /me` | Session cookie | `200`, user profile |
-| `POST /auth/sign-out` | Session cookie | `204`, session revoked and cookie cleared |
+| `POST /init` | Пока таблица пользователей пуста | Создать первого администратора |
+| `POST /auth/sign-up` | Все | Зарегистрировать покупателя и открыть сессию |
+| `POST /auth/sign-in` | Все | Войти и получить cookie сессии |
+| `GET /me` | Любая активная сессия | Получить свой профиль |
+| `POST /auth/sign-out` | Любая активная сессия | Завершить текущую сессию |
+| `GET /products`, `GET /products/:id` | `CUSTOMER`, `ADMIN` | Получить каталог или один товар |
+| `POST /products` | `ADMIN` | Создать товар |
+| `PATCH /products/:id` | `ADMIN` | Изменить переданные поля |
+| `DELETE /products/:id` | `ADMIN` | Удалить товар |
 
-Registration accepts passwords of 12 to 128 characters. The API uses a Secure, HttpOnly cookie. For local requests use `http://localhost:8000` or the port configured in `APPLICATION_API_PORT`. Run the e2e suite against a test database with the migration applied.
+Для создания товара нужны `name`, `description` и `priceMinor`. Цена задаётся целым числом в минимальных единицах валюты. Например, `129900` копеек — это 1 299 рублей. Чтобы убрать изображение, передайте `"imageUrl": null` в запросе `PATCH`.
 
-## Products
+## Тесты и CI
 
-A session cookie is required for every product endpoint. Both `CUSTOMER` and `ADMIN` can call `GET /products` and `GET /products/:id`. Only `ADMIN` can call `POST /products`, `PATCH /products/:id`, and `DELETE /products/:id`. Products have a name, description, price in minor currency units, and an optional image URL. Send `"imageUrl": null` in a patch to remove the image.
-
-After applying migrations and starting the API, send `POST /init` with an email and a password of 12 to 128 characters. Use [http/init.http](http/init.http) or Swagger UI. While the users table is empty, the endpoint is unauthenticated and creates its first account with role `ADMIN` (`201 Created`). Initialize it before exposing a fresh deployment publicly. If any account exists, the endpoint returns `409 Conflict`.
-
-Sign in with the admin account using [http/auth.http](http/auth.http) and run the CRUD examples in [http/products.http](http/products.http).
-
-## HTTP requests and OpenAPI
-
-Open [Swagger UI](http://localhost:8000/docs) or fetch the [OpenAPI JSON](http://localhost:8000/docs-json) with the API running. In Swagger UI, run sign-up or sign-in first so the browser receives the session cookie for protected requests.
-
-Open [http/auth.http](http/auth.http) in WebStorm and run the requests in order. Change `baseUrl` if you configured a different port. Use a fresh test email for sign-up, or start with sign-in for an existing test account.
-
-## Compile and run the project
+После установки зависимостей и генерации клиента Prisma запустите проверки из корня проекта. Для unit-тестов работающая база данных не нужна.
 
 ```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+pnpm test
+pnpm lint
+pnpm format:check
 ```
 
-## Run tests
+Для запуска тестов при изменении файлов используйте `pnpm test:watch`, для отчёта о покрытии — `pnpm test:cov`.
+
+[GitHub Actions](.github/workflows/ci.yml) при каждом пуше в `develop` устанавливает зависимости по lock-файлу, генерирует клиент Prisma и запускает unit-тесты, Oxlint и проверку форматирования Prettier.
+
+### Сквозные тесты
+
+Тесты из [test/](test/) подключаются к PostgreSQL, создают пользователей и товары, меняют роли и удаляют тестовые записи. Используйте отдельную тестовую базу. Для локального PostgreSQL из Compose создайте её один раз и укажите адрес в текущем терминале.
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+docker compose exec postgres sh -c 'createdb -U "$POSTGRES_USER" minimarket_test'
+export DATABASE_URL='postgres://username:YOUR_PASSWORD@localhost:5432/minimarket_test?schema=public'
+pnpm db:migrate
+pnpm test:e2e
+unset DATABASE_URL
 ```
 
-## Deployment
+Замените `username` и `YOUR_PASSWORD` на значения из своего `.env`. Если тестовая база уже существует, пропустите команду `createdb`.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Развёртывание в Docker
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+[Dockerfile](Dockerfile) содержит отдельный этап `migration` для применения миграций и финальный образ API. Подготовьте PostgreSQL и передайте обеим командам запуска переменную окружения `DATABASE_URL` с адресом базы, доступным из контейнеров. Внутри контейнера `localhost` указывает на сам контейнер.
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+docker build --target migration -t minimarket-migration .
+docker build -t minimarket-api .
+docker run --rm -e DATABASE_URL minimarket-migration
+docker run -d --name minimarket-api -e DATABASE_URL -p 127.0.0.1:8000:8000 minimarket-api
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Запускайте API после успешного применения миграций. Для просмотра логов используйте `docker logs -f minimarket-api`. На новой базе создайте администратора через `POST /init` до открытия публичного доступа. Для внешних клиентов настройте HTTPS на обратном прокси, чтобы браузер передавал защищённую cookie сессии.
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Для запуска собранного API без контейнера выполните `pnpm build` и `pnpm start:prod` после генерации клиента Prisma и применения миграций.
